@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Album Lagu & Doa</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Segoe UI',sans-serif;
+}
+
+body{
+  min-height:100vh;
+  background:
+  linear-gradient(
+    135deg,
+    #c97b63,
+    #d8c3a5,
+    #a3a380,
+    #4b2e2e
+  );
+  padding:20px;
+}
+
+.container{
+  max-width:1100px;
+  margin:auto;
+}
+
+h1{
+  text-align:center;
+  font-size:42px;
+  color:#3b2a24;
+  margin-bottom:10px;
+}
+
+.subtitle{
+  text-align:center;
+  color:#5f463b;
+  margin-bottom:35px;
+}
+
+.folders{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:20px;
+}
+
+.card{
+  background:rgba(255,248,240,0.25);
+  backdrop-filter:blur(12px);
+  border:1px solid rgba(255,255,255,0.2);
+  border-radius:25px;
+  padding:30px;
+  text-align:center;
+  cursor:pointer;
+  transition:0.3s;
+  color:#3b2a24;
+  box-shadow:0 8px 25px rgba(0,0,0,0.15);
+}
+
+.card:hover{
+  transform:translateY(-5px);
+}
+
+.emoji{
+  font-size:60px;
+  margin-bottom:15px;
+}
+
+.section{
+  display:none;
+  background:rgba(255,248,240,0.22);
+  backdrop-filter:blur(12px);
+  border-radius:25px;
+  padding:25px;
+  color:#3b2a24;
+  box-shadow:0 8px 25px rgba(0,0,0,0.15);
+}
+
+.song-item,
+.doa-item{
+  background:rgba(255,255,255,0.2);
+  padding:20px;
+  border-radius:20px;
+  margin-bottom:15px;
+}
+
+button{
+  border:none;
+  padding:12px 18px;
+  border-radius:30px;
+  cursor:pointer;
+  margin-top:10px;
+  font-weight:bold;
+  transition:0.3s;
+}
+
+button:hover{
+  opacity:0.9;
+}
+
+.back{
+  background:#4b2e2e;
+  color:white;
+  margin-bottom:20px;
+}
+
+.play{
+  background:#a3a380;
+  color:#2e2e2e;
+}
+
+.pause{
+  background:#7f675b;
+  color:white;
+}
+
+.edit{
+  background:#c97b63;
+  color:white;
+}
+
+.delete{
+  background:#5f463b;
+  color:white;
+}
+
+.save{
+  background:#4b2e2e;
+  color:white;
+  width:100%;
+}
+
+input,
+textarea{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:15px;
+  margin-bottom:12px;
+  background:rgba(255,255,255,0.45);
+  color:#3b2a24;
+}
+
+input::placeholder,
+textarea::placeholder{
+  color:#6f5b4f;
+}
+
+.lyrics-box{
+  background:rgba(255,255,255,0.2);
+  padding:20px;
+  border-radius:20px;
+  margin:20px 0;
+  white-space:pre-line;
+  line-height:30px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🎵 Album Lagu & Doa</h1>
+<p class="subtitle">Album lagu rohani & doa</p>
+
+<div class="folders" id="folders">
+
+<div class="card" onclick="openSection('laguSection')">
+<div class="emoji">🎶</div>
+<h2>Kumpulan Lagu</h2>
+</div>
+
+<div class="card" onclick="openSection('indoSection')">
+<div class="emoji">📖</div>
+<h2>Doa Indonesia</h2>
+</div>
+
+<div class="card" onclick="openSection('sundaSection')">
+<div class="emoji">🌸</div>
+<h2>Doa Sunda</h2>
+</div>
+
+</div>
+
+<div class="section" id="laguSection">
+
+<button class="back" onclick="goBack()">← Kembali</button>
+
+<h2>🎵 Daftar Lagu</h2>
+
+<br>
+
+<input type="text" id="judul" placeholder="Judul Lagu">
+
+<input type="text" id="penyanyi" placeholder="Nama Penyanyi">
+
+<textarea id="lirik" placeholder="Lirik Lagu"></textarea>
+
+<input type="text" id="audio" placeholder="Link Audio Lagu">
+
+<button class="save" onclick="saveSong()">Tambah Lagu</button>
+
+<br><br>
+
+<div id="songList"></div>
+
+</div>
+
+<div class="section" id="indoSection">
+
+<button class="back" onclick="goBack()">← Kembali</button>
+
+<div class="doa-item">
+<h2>Doa Sebelum Tidur</h2>
+<br>
+<p>
+Tuhan yang baik, terima kasih atas penyertaan-Mu hari ini.
+Amin.
+</p>
+</div>
+
+</div>
+
+<div class="section" id="sundaSection">
+
+<button class="back" onclick="goBack()">← Kembali</button>
+
+<div class="doa-item">
+<h2>Doa Sateuacan Sare</h2>
+<br>
+<p>
+Gusti anu maha asih, hatur nuhun kana panyalindungan dinten ieu.
+Amin.
+</p>
+</div>
+
+</div>
+
+</div>
+
+<script>
+let songs = [
+{
+title:'Kumilik-Mu',
+singer:'JPCC Worship Youth',
+lyrics:`Dalam keraguan kutemukan wajah-Mu
+Karena pengorbanan-Mu Kau jadikanku baru
+Sungguh kuterkagum amanku di dalam-Mu Yesus
+Kau membuatku sesuai rencana-Mu
+Kau memegang setiap musim hidupku
+Kuserahkan semua kekhawatiranku, 'ku milik-Mu
+Karena pengorban-Mu Kau jadikanku baru
+Sungguh 'ku terkagum amanku di dalam-Mu Yesus
+Kau membuatku sesuai rencana-Mu
+Kau memegang setiap musim hidupku
+Kuserahkan semua kekhawatiranku, kumilik-Mu
+Semua kekuranganku kau pun tahu
+Tetap kau pandang indah dalam-Mu
+Kuangkat tanganku dan berseru, kumilik-Mu
+I am Yours now forever in your grace I surrender
+You are mine now forever
+I'm alive in Your wonder
+I am Yours now forever in your grace I surrender
+You are mine now forever
+I'm alive in Your wonder
+I am Yours now forever in your grace I surrender
+You are mine now forever
+I'm alive in Your wonder
+Kau membuatku sesuai rencana-Mu
+Kau memegang setiap musim hidupku
+Kuserahkan semua kekhawatiranku, kumilik-Mu
+Semua kekuranganku kau pun tahu
+Tetap kau pandang indah dalam-Mu
+Kuangkat tanganku dan berseru, 'ku milik-Mu`,
+audio:'lagu/Kumilik-Mu Official Lyric Video - JPCC Worship Youth.mp3'
+},
+{
+title:'Terhubung',
+singer:'Yeshua Abraham ',
+lyrics:`Kasih-Mu layakkan s'luruh hidupku
+Mampukan ku melakukan yang Kau inginkan
+Tak bisa ku terlepas
+Kau menggenggam tanganku
+Ingin lebih mengenal pribadi-Mu
+Ku terhubung dengan-Mu
+S'lalu melekat di hati-Mu
+Firman-Mu, itulah dasar hidupku
+Yang berdaulat atasku`,
+audio:'lagu/Terhubung feat. Connect Worship & Anggi Marito Live - Sidney Mohede.mp3'
+},
+{
+title:'Ingat Kasih-Nya',
+singer:'Symphony Worship',
+lyrics:`Begitu besar kasihMu Bapa
+Kau b'rikan anakMu yang tunggal
+Di saat aku percaya
+Kasih menyelamatkanku
+Bukan sebagai hakim dunia
+Tapi peny'lamat yang berkorban
+Untuk diriku Kau tebusku
+Kasih menyelamatkanku
+Ingat kasihNya yang mengubah hidupku
+Ingat kasihNya yang selalu ada
+Kasih Yesus kasih Yesus bagiku
+Ingat bilurNya yang sembuhkan lukaku
+Ingat salibNya yang menebus aku
+Kasih Yesus kasih Yesus bagiku
+Hanya kasihmu Tuhan hu hu
+Begitu besar kasihMu Bapa
+Kau b'rikan anakMu yang tunggal
+Di saat aku percaya
+Kasih menyelamatkanku
+Bukan sebagai hakim dunia
+Tapi peny'lamat yang berkorban
+Untuk diriku Kau tebusku
+Kasih menyelamatkanku
+Ingat kasihNya yang mengubah hidupku
+Ingat kasihNya yang selalu ada
+Kasih Yesus kasih Yesus bagiku
+Ingat bilurNya yang sembuhkan lukaku
+Ingat salibNya yang menebus aku
+Kasih Yesus kasih Yesus bagiku
+KasihMu bebaskanku
+Lepaskan dari belenggu dosaku
+DarahMu sucikanku
+Hanya Yesus
+Hanya Yesus
+KasihMu bebaskanku
+Lepaskan dari belenggu dosaku
+DarahMu sucikanku
+Hanya Yesus
+Hanya Yesus
+Ingat kasihNya yang mengubah hidupku
+Ingat kasihNya yang selalu ada
+Kasih Yesus kasih Yesus bagiku
+Ingat bilurNya yang sembuhkan lukaku
+Ingat salibNya yang menebus aku
+Kasih Yesus kasih Yesus
+Kasih Yesus kasih Yesus
+Kasih Yesus kasih Yesus
+Bagiku`,
+audio:'lagu/Ingat KasihNya Lirik - Symphony Worship Family __ Indahnya Kasih Tuhan Lirik - Eldhy Victor.mp3'
+},
+{
+title:'Sungguh Indah',
+singer:'Raguel Lewi ‧',
+lyrics:`Kemanakah aku dapat pergi
+Menjauhi rohMu yang suci
+Kau sahabat dan Kau dekat
+Bahkan seluruh pengabdianku
+Tak bisa membalas kesetiaanMu
+Sungguh mulia dan berharga
+Sungguh besar pengorbananMu bagiku
+Terlalu dalam untuk dimengerti
+Sungguh besar
+Sungguh indah yang Kau pikirkan tentangku
+Tak terselami bagiku
+Sungguh indah
+Bahkan seluruh pengabdianku (pengabdianku)
+Tak bisa membalas kesetiaanMu (ha)
+Sungguh mulia oh dan berharga
+Sungguh besar pengorbananMu bagiku
+Terlalu dalam untuk dimengerti
+Sungguh besar
+Sungguh indah yang Kau pikirkan tentangku
+Tak terselami bagiku
+Sungguh indah
+Sungguh indah
+Sungguh indah`,
+audio:'lagu/Sungguh Indah - Raguel Lewi x Kezia Amelia.mp3'
+}
+];
+
+let editingIndex = null;
+
+function openSection(id){
+document.getElementById('folders').style.display='none';
+
+document.querySelectorAll('.section').forEach(section=>{
+section.style.display='none';
+});
+
+document.getElementById(id).style.display='block';
+}
+
+function goBack(){
+document.getElementById('folders').style.display='grid';
+
+document.querySelectorAll('.section').forEach(section=>{
+section.style.display='none';
+});
+}
+
+function renderSongs(){
+
+const songList=document.getElementById('songList');
+
+songList.innerHTML='';
+
+songs.forEach((song,index)=>{
+
+songList.innerHTML += `
+<div class="song-item">
+
+<h3>${song.title}</h3>
+
+<p>Penyanyi: ${song.singer}</p>
+
+<div class="lyrics-box">
+${song.lyrics}
+</div>
+
+<audio id="audio${index}" src="${song.audio}"></audio>
+
+<button class="play" onclick="playAudio(${index})">
+▶ Play
+</button>
+
+<button class="pause" onclick="pauseAudio(${index})">
+⏸ Pause
+</button>
+
+<button class="edit" onclick="editSong(${index})">
+✏ Edit
+</button>
+
+<button class="delete" onclick="deleteSong(${index})">
+🗑 Hapus
+</button>
+
+</div>
+`;
+});
+}
+
+function saveSong(){
+
+const title=document.getElementById('judul').value;
+const singer=document.getElementById('penyanyi').value;
+const lyrics=document.getElementById('lirik').value;
+const audio=document.getElementById('audio').value;
+
+if(title==='' || singer===''){
+alert('Isi judul dan penyanyi dulu ya!');
+return;
+}
+
+const songData={
+title,
+singer,
+lyrics,
+audio
+};
+
+if(editingIndex===null){
+songs.push(songData);
+}else{
+songs[editingIndex]=songData;
+editingIndex=null;
+}
+
+document.getElementById('judul').value='';
+document.getElementById('penyanyi').value='';
+document.getElementById('lirik').value='';
+document.getElementById('audio').value='';
+
+renderSongs();
+}
+
+function editSong(index){
+
+const song=songs[index];
+
+document.getElementById('judul').value=song.title;
+document.getElementById('penyanyi').value=song.singer;
+document.getElementById('lirik').value=song.lyrics;
+document.getElementById('audio').value=song.audio;
+
+editingIndex=index;
+}
+
+function deleteSong(index){
+songs.splice(index,1);
+renderSongs();
+}
+
+function playAudio(index){
+document.getElementById('audio'+index).play();
+}
+
+function pauseAudio(index){
+document.getElementById('audio'+index).pause();
+}
+
+renderSongs();
+</script>
+
+</body>
+</html>
